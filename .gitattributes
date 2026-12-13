@@ -1,0 +1,5 @@
+# 줄바꿈 정규화: 저장소에는 LF로 저장하고, PowerShell 스크립트만 CRLF로 체크아웃한다
+* text=auto
+*.ps1 text eol=crlf
+*.png binary
+*.jpg binary

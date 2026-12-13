@@ -1,0 +1,46 @@
+# 당노트(DangNote) 백엔드 설정 예시
+# DB 접속 정보는 모두 환경변수로 주입한다. (DB_USERNAME, DB_PASSWORD는 필수)
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: dangnote-api
+
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:glucose_diet_db}?serverTimezone=Asia/Seoul&characterEncoding=UTF-8&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    # 컨트롤러까지 영속성 컨텍스트를 열어두지 않는다
+    open-in-view: false
+    hibernate:
+      # 테이블은 db/schema.sql로 직접 생성하고, 애플리케이션은 매핑 검증만 수행한다
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          time_zone: Asia/Seoul
+
+  sql:
+    init:
+      # schema.sql은 데이터베이스 생성 구문을 포함하므로 자동 실행하지 않는다
+      mode: never
+
+  jackson:
+    time-zone: Asia/Seoul
+
+app:
+  cors:
+    # 쉼표로 여러 개 지정 가능
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+  dev-seed:
+    # 운영 환경에서는 DEV_SEED_ENABLED=false 로 샘플 데이터 API를 비활성화한다
+    enabled: ${DEV_SEED_ENABLED:true}
+
+logging:
+  level:
+    com.dangnote: INFO
