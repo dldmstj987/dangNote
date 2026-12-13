@@ -37,12 +37,36 @@ $env:DB_USERNAME = "root"; $env:DB_PASSWORD = "비밀번호"; mvn spring-boot:ru
 | DB_USERNAME | (필수) | 접속 계정 |
 | DB_PASSWORD | (필수) | 접속 비밀번호 |
 | CORS_ALLOWED_ORIGINS | http://localhost:5173 | 허용 오리진 (쉼표 구분) |
-| DEV_SEED_ENABLED | true | 샘플 데이터 API 활성화 여부 |
+| DEV_SEED_ENABLED | true | 샘플 데이터 API 활성화 여부 (운영에서는 false 권장) |
+| SERVER_ADDRESS | 127.0.0.1 | 서버가 받을 주소. 기본은 이 PC에서만 접속 가능, 배포 시 0.0.0.0 |
+| AUTH_MAX_ATTEMPTS | 5 | 비밀번호 연속 실패 허용 횟수 |
+| AUTH_LOCK_MINUTES | 10 | 잠금 시간 (분) |
+| AUTH_SESSION_DAYS | 30 | 로그인 유지 기간 (일, 사용할수록 연장) |
+
+### 회원 기능 이전 DB 갱신
+
+```powershell
+mysql -u root -p < db/migrations/V2__members.sql
+```
+
+주인이 없는 기존 기록은 삭제된다. 실제 기록이 있다면 먼저 백업한다.
+
+## 인증
+
+- 가입하면 서버가 고유번호(`DN-XXXX-XXXX`, 헷갈리는 0/1/I/O 제외 32종 문자 8자리)를 발급한다.
+- 로그인에 성공하면 토큰을 돌려주며, 이후 요청은 `Authorization: Bearer <토큰>` 헤더가 필요하다. 없거나 만료되면 401.
+- 토큰은 서버에 SHA-256 해시로만 저장되고, 기본 30일 유지되며 사용 중이면 자동 연장된다.
+- 비밀번호를 연속 5번 틀리면 10분 동안 로그인할 수 없다 (423 ACCOUNT_LOCKED, `lockedUntil` 포함). 틀릴 때마다 `remainingAttempts`를 돌려준다.
+- 모든 기록 API는 로그인한 회원의 기록만 다루며, 다른 회원의 기록은 404로 응답한다.
 
 ## API 요약
 
 | 메서드 | 경로 | 설명 |
 | --- | --- | --- |
+| POST | /api/auth/signup | 가입 (`pin`, `nickname` 선택), 고유번호와 토큰 발급 (로그인 불필요) |
+| POST | /api/auth/login | 로그인 (`memberCode`, `pin`) (로그인 불필요) |
+| POST | /api/auth/logout | 현재 토큰 무효화 |
+| GET | /api/auth/me | 내 정보 |
 | POST | /api/meals | 식단 등록 |
 | GET | /api/meals?startDate=&endDate= | 기간별 식단 조회 (생략 시 최근 7일) |
 | PUT | /api/meals/{id} | 식단 수정 |
@@ -52,7 +76,7 @@ $env:DB_USERNAME = "root"; $env:DB_PASSWORD = "비밀번호"; mvn spring-boot:ru
 | PUT | /api/glucose/{id} | 혈당 수정 (statusFlag 재판정) |
 | DELETE | /api/glucose/{id} | 혈당 삭제 |
 | GET | /api/dashboard/summary?days=7 | 대시보드 요약 (days: 1~90) |
-| POST | /api/dev/seed?reset=false | 최근 7일 샘플 데이터 생성 (reset=true면 기존 기록 삭제 후 생성) |
+| POST | /api/dev/seed?reset=false | 내 기록으로 최근 7일 샘플 데이터 생성 (reset=true면 내 기존 기록 삭제 후 생성) |
 
 ## 요청 예시
 

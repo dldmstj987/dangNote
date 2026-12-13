@@ -52,7 +52,7 @@ export default function SeedDataButton({ onSeeded, className = '' }) {
             className="mt-0.5 h-4 w-4 accent-brand"
           />
           <span className="text-sm">
-            <span className="font-medium text-slate-700">기존 기록을 모두 지우고 새로 만들기</span>
+            <span className="font-medium text-slate-700">내 기존 기록을 모두 지우고 새로 만들기</span>
             <span className="mt-0.5 block text-xs text-slate-500">
               해제하면 기존 기록에 샘플이 추가되어 같은 내용이 중복될 수 있습니다.
             </span>

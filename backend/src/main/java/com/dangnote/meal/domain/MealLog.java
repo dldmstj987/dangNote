@@ -7,14 +7,18 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 import com.dangnote.global.common.BaseTimeEntity;
+import com.dangnote.member.domain.Member;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Builder;
@@ -33,6 +37,11 @@ public class MealLog extends BaseTimeEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    /** 기록한 회원 (변경 불가) */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "member_id", nullable = false, updatable = false)
+    private Member member;
 
     /** 식사 날짜 */
     @Column(name = "meal_date", nullable = false)
@@ -67,8 +76,9 @@ public class MealLog extends BaseTimeEntity {
     private String memo;
 
     @Builder
-    private MealLog(LocalDate mealDate, LocalTime mealTime, MealType mealType,
+    private MealLog(Member member, LocalDate mealDate, LocalTime mealTime, MealType mealType,
                     String menuText, CarbLevel carbLevel, String memo) {
+        this.member = member;
         this.mealDate = mealDate;
         this.mealTime = mealTime;
         this.mealType = mealType;

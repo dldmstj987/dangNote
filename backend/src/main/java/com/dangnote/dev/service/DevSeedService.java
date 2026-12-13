@@ -18,6 +18,8 @@ import com.dangnote.meal.domain.CarbLevel;
 import com.dangnote.meal.domain.MealLog;
 import com.dangnote.meal.domain.MealType;
 import com.dangnote.meal.repository.MealLogRepository;
+import com.dangnote.member.domain.Member;
+import com.dangnote.member.repository.MemberRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -113,19 +115,22 @@ public class DevSeedService {
     private final MealLogRepository mealLogRepository;
     private final GlucoseLogRepository glucoseLogRepository;
     private final GlucoseStatusEvaluator statusEvaluator;
+    private final MemberRepository memberRepository;
 
     /**
-     * 샘플 데이터를 생성한다.
+     * 회원의 기록으로 샘플 데이터를 생성한다.
      *
-     * @param reset true면 기존 혈당/식단 기록을 모두 삭제한 뒤 생성한다
+     * @param memberId 회원 ID
+     * @param reset    true면 이 회원의 기존 혈당/식단 기록을 모두 삭제한 뒤 생성한다 (다른 회원 기록은 건드리지 않는다)
      */
     @Transactional
-    public SeedResponse seed(boolean reset) {
+    public SeedResponse seed(Long memberId, boolean reset) {
         if (reset) {
             // 외래키 방향을 고려해 혈당 기록을 먼저 지운다
-            glucoseLogRepository.deleteAllInBatch();
-            mealLogRepository.deleteAllInBatch();
+            glucoseLogRepository.deleteAllByMemberId(memberId);
+            mealLogRepository.deleteAllByMemberId(memberId);
         }
+        Member member = memberRepository.getReferenceById(memberId);
 
         LocalDate today = LocalDate.now();
         LocalDate startDate = today.minusDays(SEED_DAYS - 1L);
@@ -136,22 +141,22 @@ public class DevSeedService {
         for (int i = 0; i < SEED_DAYS; i++) {
             LocalDate date = startDate.plusDays(i);
 
-            MealLog breakfast = meal(date, BREAKFAST_TIME, MealType.BREAKFAST, BREAKFASTS.get(i));
-            MealLog lunch = meal(date, LUNCH_TIME, MealType.LUNCH, LUNCHES.get(i));
-            MealLog dinner = meal(date, DINNER_TIME, MealType.DINNER, DINNERS.get(i));
+            MealLog breakfast = meal(member, date, BREAKFAST_TIME, MealType.BREAKFAST, BREAKFASTS.get(i));
+            MealLog lunch = meal(member, date, LUNCH_TIME, MealType.LUNCH, LUNCHES.get(i));
+            MealLog dinner = meal(member, date, DINNER_TIME, MealType.DINNER, DINNERS.get(i));
             meals.add(breakfast);
             meals.add(lunch);
             meals.add(dinner);
             if (SNACKS.get(i) != null) {
-                meals.add(meal(date, SNACK_TIME, MealType.SNACK, SNACKS.get(i)));
+                meals.add(meal(member, date, SNACK_TIME, MealType.SNACK, SNACKS.get(i)));
             }
 
             // 공복과 취침 전 혈당은 특정 식단과 연결하지 않는다
-            glucoseLogs.add(glucose(date, FASTING_TIME, TimingType.FASTING, FASTING[i], null, FASTING_NOTES[i]));
-            glucoseLogs.add(glucose(date, POST_BREAKFAST_TIME, TimingType.POST_BREAKFAST_2H, POST_BREAKFAST[i], breakfast, null));
-            glucoseLogs.add(glucose(date, POST_LUNCH_TIME, TimingType.POST_LUNCH_2H, POST_LUNCH[i], lunch, null));
-            glucoseLogs.add(glucose(date, POST_DINNER_TIME, TimingType.POST_DINNER_2H, POST_DINNER[i], dinner, POST_DINNER_NOTES[i]));
-            glucoseLogs.add(glucose(date, BEDTIME_TIME, TimingType.BEDTIME, BEDTIME[i], null, null));
+            glucoseLogs.add(glucose(member, date, FASTING_TIME, TimingType.FASTING, FASTING[i], null, FASTING_NOTES[i]));
+            glucoseLogs.add(glucose(member, date, POST_BREAKFAST_TIME, TimingType.POST_BREAKFAST_2H, POST_BREAKFAST[i], breakfast, null));
+            glucoseLogs.add(glucose(member, date, POST_LUNCH_TIME, TimingType.POST_LUNCH_2H, POST_LUNCH[i], lunch, null));
+            glucoseLogs.add(glucose(member, date, POST_DINNER_TIME, TimingType.POST_DINNER_2H, POST_DINNER[i], dinner, POST_DINNER_NOTES[i]));
+            glucoseLogs.add(glucose(member, date, BEDTIME_TIME, TimingType.BEDTIME, BEDTIME[i], null, null));
         }
 
         // 식단을 먼저 저장해야 혈당 기록이 식단 ID를 참조할 수 있다
@@ -162,8 +167,9 @@ public class DevSeedService {
     }
 
     /** 식단 엔티티 생성 */
-    private MealLog meal(LocalDate date, LocalTime time, MealType type, MenuSeed seed) {
+    private MealLog meal(Member member, LocalDate date, LocalTime time, MealType type, MenuSeed seed) {
         return MealLog.builder()
+                .member(member)
                 .mealDate(date)
                 .mealTime(time)
                 .mealType(type)
@@ -174,9 +180,10 @@ public class DevSeedService {
     }
 
     /** 혈당 엔티티 생성 (판정 결과는 실제 서비스와 같은 규칙으로 계산) */
-    private GlucoseLog glucose(LocalDate date, LocalTime time, TimingType timing, int value,
+    private GlucoseLog glucose(Member member, LocalDate date, LocalTime time, TimingType timing, int value,
                                MealLog mealLog, String note) {
         return GlucoseLog.builder()
+                .member(member)
                 .measuredDate(date)
                 .measuredTime(time)
                 .timingType(timing)

@@ -33,11 +33,12 @@ public class DashboardService {
     /**
      * 오늘을 포함한 최근 N일의 혈당 요약을 계산한다.
      *
-     * @param days 집계 일수 (1 이상)
+     * @param memberId 회원 ID
+     * @param days     집계 일수 (1 이상)
      */
-    public DashboardSummaryResponse getSummary(int days) {
+    public DashboardSummaryResponse getSummary(Long memberId, int days) {
         DateRange range = DateRange.recentDays(days);
-        List<GlucoseLog> logs = glucoseLogRepository.findAllInRangeWithMeal(range.startDate(), range.endDate());
+        List<GlucoseLog> logs = glucoseLogRepository.findAllInRangeWithMeal(memberId, range.startDate(), range.endDate());
 
         // 판정 결과별 건수 집계
         Map<StatusFlag, Long> counts = logs.stream()

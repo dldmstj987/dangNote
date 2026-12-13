@@ -20,6 +20,7 @@ import com.dangnote.global.common.DateRange;
 import com.dangnote.meal.dto.MealLogRequest;
 import com.dangnote.meal.dto.MealLogResponse;
 import com.dangnote.meal.service.MealLogService;
+import com.dangnote.member.auth.LoginMember;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -36,8 +37,8 @@ public class MealLogController {
 
     /** 식단 등록 */
     @PostMapping
-    public ResponseEntity<MealLogResponse> create(@Valid @RequestBody MealLogRequest request) {
-        MealLogResponse response = mealLogService.create(request);
+    public ResponseEntity<MealLogResponse> create(@LoginMember Long memberId, @Valid @RequestBody MealLogRequest request) {
+        MealLogResponse response = mealLogService.create(memberId, request);
         return ResponseEntity.created(URI.create("/api/meals/" + response.id())).body(response);
     }
 
@@ -47,23 +48,25 @@ public class MealLogController {
      */
     @GetMapping
     public List<MealLogResponse> findByPeriod(
+            @LoginMember Long memberId,
             @RequestParam(name = "startDate", required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
             @RequestParam(name = "endDate", required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
-        return mealLogService.findByPeriod(DateRange.of(startDate, endDate));
+        return mealLogService.findByPeriod(memberId, DateRange.of(startDate, endDate));
     }
 
     /** 식단 수정 */
     @PutMapping("/{id}")
-    public MealLogResponse update(@PathVariable("id") Long id, @Valid @RequestBody MealLogRequest request) {
-        return mealLogService.update(id, request);
+    public MealLogResponse update(@LoginMember Long memberId, @PathVariable("id") Long id,
+                                  @Valid @RequestBody MealLogRequest request) {
+        return mealLogService.update(memberId, id, request);
     }
 
     /** 식단 삭제 (연결된 혈당 기록은 유지되고 연결만 해제됨) */
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable("id") Long id) {
-        mealLogService.delete(id);
+    public ResponseEntity<Void> delete(@LoginMember Long memberId, @PathVariable("id") Long id) {
+        mealLogService.delete(memberId, id);
         return ResponseEntity.noContent().build();
     }
 }

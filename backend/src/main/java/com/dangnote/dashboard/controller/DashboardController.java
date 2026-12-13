@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.dangnote.dashboard.dto.DashboardSummaryResponse;
 import com.dangnote.dashboard.service.DashboardService;
+import com.dangnote.member.auth.LoginMember;
 
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -28,9 +29,10 @@ public class DashboardController {
      */
     @GetMapping("/summary")
     public DashboardSummaryResponse summary(
+            @LoginMember Long memberId,
             @RequestParam(name = "days", defaultValue = "7")
             @Min(value = 1, message = "days는 1 이상이어야 합니다.")
             @Max(value = 90, message = "days는 90 이하여야 합니다.") int days) {
-        return dashboardService.getSummary(days);
+        return dashboardService.getSummary(memberId, days);
     }
 }

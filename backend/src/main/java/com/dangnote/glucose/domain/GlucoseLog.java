@@ -8,6 +8,7 @@ import org.hibernate.type.SqlTypes;
 
 import com.dangnote.global.common.BaseTimeEntity;
 import com.dangnote.meal.domain.MealLog;
+import com.dangnote.member.domain.Member;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -37,6 +38,11 @@ public class GlucoseLog extends BaseTimeEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    /** 기록한 회원 (변경 불가) */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "member_id", nullable = false, updatable = false)
+    private Member member;
 
     /** 측정 날짜 */
     @Column(name = "measured_date", nullable = false)
@@ -75,8 +81,9 @@ public class GlucoseLog extends BaseTimeEntity {
     private String note;
 
     @Builder
-    private GlucoseLog(LocalDate measuredDate, LocalTime measuredTime, TimingType timingType,
+    private GlucoseLog(Member member, LocalDate measuredDate, LocalTime measuredTime, TimingType timingType,
                        Integer glucoseValue, StatusFlag statusFlag, MealLog mealLog, String note) {
+        this.member = member;
         this.measuredDate = measuredDate;
         this.measuredTime = measuredTime;
         this.timingType = timingType;

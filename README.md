@@ -11,6 +11,8 @@
 
 ## 주요 기능
 
+- 회원: 고유번호(예: DN-7K3M-Q9XP)와 숫자 4자리 비밀번호로 로그인, 로그인 유지, 회원별 기록 분리
+- 보안: 비밀번호 5번 틀리면 10분 잠금, 비밀번호는 BCrypt 해시로만 저장
 - 식단 기록: 식사 구분, 메뉴, 탄수화물 양, 메모
 - 혈당 기록: 측정 시점별 자동 판정, 같은 날 식단과 연결
 - 대시보드: 최근 7일 평균 혈당, 공복 평균, 목표 범위 내 비율(TIR), 측정 시점별 추이 그래프, 주의/스파이크 식단 하이라이트
@@ -27,7 +29,7 @@
 
 ## 실행 순서
 
-1. MySQL 8.0에서 [backend/db/schema.sql](backend/db/schema.sql) 실행
+1. MySQL 8.0에서 [backend/db/schema.sql](backend/db/schema.sql) 실행 (회원 기능 이전 DB는 [V2__members.sql](backend/db/migrations/V2__members.sql)로 갱신, 기존 기록은 삭제됨)
 2. 백엔드 실행: DB 접속 정보를 환경변수(`DB_USERNAME`, `DB_PASSWORD` 등)로 주고 실행 ([backend/README.md](backend/README.md))
 3. 프론트엔드 실행: `frontend` 폴더에서 `npm install` 후 `npm run dev` ([frontend/README.md](frontend/README.md))
-4. 브라우저에서 `http://localhost:5173` 접속 후 [7일 샘플 데이터 생성]으로 화면 확인
+4. 브라우저에서 `http://localhost:5173` 접속, [처음 사용하기]로 고유번호를 발급받은 뒤 [7일 샘플 데이터 생성]으로 화면 확인

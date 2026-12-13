@@ -100,6 +100,30 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, "INVALID_REQUEST", e.getMessage(), request, null);
     }
 
+    /** 로그인 필요 또는 토큰 만료 */
+    @ExceptionHandler(UnauthorizedException.class)
+    public ResponseEntity<ApiErrorResponse> handleUnauthorized(UnauthorizedException e,
+                                                               HttpServletRequest request) {
+        return build(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", e.getMessage(), request, null);
+    }
+
+    /** 고유번호 또는 비밀번호 불일치 */
+    @ExceptionHandler(LoginFailedException.class)
+    public ResponseEntity<ApiErrorResponse> handleLoginFailed(LoginFailedException e,
+                                                              HttpServletRequest request) {
+        ApiErrorResponse body = ApiErrorResponse.ofLogin(HttpStatus.UNAUTHORIZED.value(), "LOGIN_FAILED",
+                e.getMessage(), request.getRequestURI(), e.getRemainingAttempts(), null);
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(body);
+    }
+
+    /** 비밀번호 연속 실패로 잠김 */
+    @ExceptionHandler(AccountLockedException.class)
+    public ResponseEntity<ApiErrorResponse> handleLocked(AccountLockedException e, HttpServletRequest request) {
+        ApiErrorResponse body = ApiErrorResponse.ofLogin(HttpStatus.LOCKED.value(), "ACCOUNT_LOCKED",
+                e.getMessage(), request.getRequestURI(), 0, e.getLockedUntil());
+        return ResponseEntity.status(HttpStatus.LOCKED).body(body);
+    }
+
     /** 리소스 없음 */
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ApiErrorResponse> handleNotFound(ResourceNotFoundException e,

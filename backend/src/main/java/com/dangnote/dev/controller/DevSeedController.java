@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.dangnote.dev.dto.SeedResponse;
 import com.dangnote.dev.service.DevSeedService;
+import com.dangnote.member.auth.LoginMember;
 
 import lombok.RequiredArgsConstructor;
 
@@ -26,13 +27,14 @@ public class DevSeedController {
     private final DevSeedService devSeedService;
 
     /**
-     * 최근 7일 샘플 데이터를 생성한다.
+     * 로그인한 회원의 기록으로 최근 7일 샘플 데이터를 생성한다.
      *
-     * @param reset true면 기존 기록을 모두 삭제한 뒤 생성 (기본값 false)
+     * @param reset true면 본인의 기존 기록을 모두 삭제한 뒤 생성 (기본값 false)
      */
     @PostMapping("/seed")
     public ResponseEntity<SeedResponse> seed(
+            @LoginMember Long memberId,
             @RequestParam(name = "reset", defaultValue = "false") boolean reset) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(devSeedService.seed(reset));
+        return ResponseEntity.status(HttpStatus.CREATED).body(devSeedService.seed(memberId, reset));
     }
 }
